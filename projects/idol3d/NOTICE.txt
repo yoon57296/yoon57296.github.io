@@ -1,0 +1,12 @@
+IDOL 3D record pages
+
+assets/scooter.splat.bin, assets/idol3d.glb and assets/still.webp show a scooter that this project generated from one of
+the demo images of idol-sdk by Speridlabs (https://github.com/speridlabs/idol-sdk, Apache-2.0), using a model distilled
+from Idol (https://huggingface.co/speridlabs/idol, Apache-2.0), and then refined. The print inside idol3d.glb is that
+demo image, changed: its ground was replaced and the part that leaves the picture was faded.
+
+img/ holds screenshots and comparison pictures made during the project. The objects in them come from the same demo
+images, and the small thumbnails of similar objects from Google Scanned Objects by Google Research (CC BY 4.0).
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

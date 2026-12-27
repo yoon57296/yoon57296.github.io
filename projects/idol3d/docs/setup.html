@@ -1,0 +1,242 @@
+<p>2026년 12월 3일 · 윤석</p>
+<p>우리 PC(Windows)에서 Idol 원본을 실행하기까지의 과정을 누구나 따라 할 수 있게 남긴다. 빈칸은 직접 확인한 사실과 내 말로 채운다.</p>
+<h2>실행 환경과 요구 사항</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>값</th>
+<th>확인 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OS</td>
+<td>window 10</td>
+<td>설정 → 시스템 → 정보</td>
+</tr>
+<tr class="even">
+<td>GPU / VRAM</td>
+<td>RTX 5060 Ti / 16GB</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>RAM</td>
+<td>16GB</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>NVIDIA 드라이버</td>
+<td>596.49</td>
+<td>nvidia-smi 맨 위</td>
+</tr>
+<tr class="odd">
+<td>PyTorch의 CUDA 버전</td>
+<td>12.8</td>
+<td>python -c "import torch; print(torch.version.cuda)"</td>
+</tr>
+<tr class="even">
+<td>Python</td>
+<td>3.12.10</td>
+<td>python --version</td>
+</tr>
+<tr class="odd">
+<td>PyTorch</td>
+<td>2.11.0+cu128</td>
+<td>python -c "import torch; print(torch.__version__)"</td>
+</tr>
+<tr class="even">
+<td>idol-sdk 커밋</td>
+<td>52e558a</td>
+<td>git rev-parse --short HEAD</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>모델 카드·README에서 내가 확인한 요구 사항</strong> (<a href="https://huggingface.co/speridlabs/idol" target="_blank" rel="noopener">모델 카드</a>, <a href="https://github.com/speridlabs/idol-sdk" target="_blank" rel="noopener">GitHub</a>)</p>
+<ul>
+<li><p>Python: &gt;= 3.10</p></li>
+<li><p>PyTorch: &gt;= 2.5</p></li>
+<li><p>GPU: 7.2GB</p></li>
+<li><p>따로 컴파일하는 확장:</p></li>
+<li><p>Windows 지원 언급:</p></li>
+<li><p>접근 승인이 필요한 모델 2개와 쓰이는 곳:</p></li>
+</ul>
+<h2>설치 순서와 실행 결과</h2>
+<p>실제로 실행한 명령을 순서대로 남긴다. Claude Code가 실행한 명령도 포함한다.</p>
+<ol type="1">
+<li><p>가상환경:</p></li>
+<li><p>PyTorch 설치:</p></li>
+<li><p>idol-sdk 설치:</p></li>
+<li><p>Hugging Face 로그인 확인:</p></li>
+<li><p>실행:</p></li>
+</ol>
+<p># 설치부터 실행까지 실제로 쓴 명령을 그대로 붙여 넣기</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>첫 번째 이미지</th>
+<th>두 번째 이미지</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>입력 이미지 / 모드 (real · synthetic)</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>생성 시간 (초)</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>최대 VRAM (GB)</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>torch.compile 사용 (--no_optimize 여부)</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>어텐션 방식 (ATTN_BACKEND)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>첫 장은 컴파일 때문에 느리므로 두 번째 장이 실제 속도다.</p>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />.ply 확인:</label></p></li>
+<li><p><label><input type="checkbox" />_input.png 확인 (배경 제거가 잘됐는지):</label></p></li>
+<li><p><label><input type="checkbox" />_camera.json 확인:</label></p></li>
+</ul>
+<p>뷰어로 본 결과 소감:</p>
+<h2>겪은 문제와 옵션 정리</h2>
+<p>오류가 나면 그때그때 한 줄씩 추가한다. 해결한 사람 칸은 AI 도구를 어떻게 썼는지 보여 주는 근거다.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>증상 (오류 메시지 핵심)</th>
+<th>원인</th>
+<th>해결 방법</th>
+<th>해결한 사람</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>[해결한 사람]</td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td></td>
+<td>[해결한 사람]</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td>[해결한 사람]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>우리 실험에서 쓸 옵션</strong> (뜻은 내 말로)</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>옵션</th>
+<th>기본값</th>
+<th>뜻</th>
+<th>관련 실험</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>--steps</td>
+<td>50</td>
+<td></td>
+<td>E2</td>
+</tr>
+<tr class="even">
+<td>--num_gaussians</td>
+<td>262144</td>
+<td></td>
+<td>E3</td>
+</tr>
+<tr class="odd">
+<td>--dinov3_dtype</td>
+<td>bf16</td>
+<td></td>
+<td>E1</td>
+</tr>
+<tr class="even">
+<td>--seed</td>
+<td>42</td>
+<td></td>
+<td>전 실험 고정</td>
+</tr>
+<tr class="odd">
+<td>--cfg_strength</td>
+<td>3.0</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>--no_optimize</td>
+<td>꺼짐 (최적화 켜짐)</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>ATTN_BACKEND (환경변수)</td>
+<td>flash-attn 있으면 사용</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>가설과 실제 결과</h2>
+<p>가설은 실행 전에 적고, 결과가 나오면 오른쪽 두 칸을 채운다.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>가설 (실행 전)</th>
+<th>실제 결과</th>
+<th>맞았나, 왜</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5060 Ti에서 원본 1장은 약 20초 걸릴 것이다 (참고: RTX 3080 46.2초, RTX 4090 19.1초)</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>디노이징이 전체 시간의 약 30%를 차지할 것이다</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>CFG 때문에 스텝마다 DiT를 2번 돌릴 것이다</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Windows에서 torch.compile이 동작할 것이다 / 안 할 것이다</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>다음 사람이 알아야 할 것</h2>
+<p>신무결 님이 12/7에 같은 설치를 재현할 때 필요한 주의점을 적는다.</p>
+<ul>
+<li><p>Hugging Face 접근 승인(DINOv3, FLUX.2-dev)은 각자 계정으로 미리 받아 둘 것</p></li>
+<li></li>
+</ul>

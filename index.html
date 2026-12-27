@@ -103,6 +103,12 @@ input[type=range]{width:100%;accent-color:var(--lamp)}
 .giscus-slot{margin-top:18px;min-height:120px}
 .note{font:400 13px/1.7 var(--sans);color:var(--muted);border-left:2px solid var(--line);padding-left:12px;margin-top:22px}
 .row .side.play{color:var(--lamp)}
+/* Project shelf: a finished project's numbers */
+.work-stats{margin-top:26px}
+.work-stats div{padding:14px 0;border-top:1px solid var(--line)}
+.work-stats div:last-child{border-bottom:1px solid var(--line)}
+.work-stats b{display:block;font:700 26px/1.25 var(--serif);letter-spacing:-.02em}
+.work-stats span{font-size:14.5px;color:var(--muted)}
 /* Monitor: the resume (data/resume.json, drawn by resume/render.js) */
 .rs-example{font:400 12px/1.6 var(--mono);color:var(--lamp);border:1px dashed #f2a65a66;border-radius:4px;padding:8px 12px;margin:16px 0 18px}
 #panel .rs-name{margin-bottom:6px}
@@ -177,7 +183,7 @@ body.fps.aim #crosshair{transform:scale(1.9);background:var(--lamp)}
 
 <div id="tv" hidden>
   <div class="tv-top"><button class="back" id="tv-back" type="button">← 방으로 돌아가기</button><b id="tv-title"></b><a class="wide" id="tv-tab" target="_blank" rel="noopener">새 탭 ↗</a></div>
-  <iframe id="tv-frame" title="게임" allow="fullscreen"></iframe>
+  <iframe id="tv-frame" title="화면" allow="fullscreen"></iframe>
 </div>
 
 <div id="nogl"><div><b style="font:700 26px var(--serif)">yoon's room</b><p class="status">이 브라우저에서는 3D 방을 그릴 수 없어요.<br>왼쪽 아래 '물건 목록'에서 내용을 볼 수 있어요.</p></div></div>
@@ -258,8 +264,8 @@ const WEATHER_KO = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈'
 const fmtTime = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
 const LANG_COLORS = { JavaScript: '#e8c547', TypeScript: '#3f78c4', Python: '#3d6fa8', HTML: '#d9643a', CSS: '#6b4ea0', Java: '#b07219', 'C++': '#c5466f', C: '#666b73', Go: '#3fb3c9', Rust: '#c06a3e', Kotlin: '#a97bff', Swift: '#f05138', 'Jupyter Notebook': '#da5b0b', Shell: '#89e051' };
 
-/* ---------- Data: projects (GitHub) and books (data/books.json) ---------- */
-const data = { repos: null, books: null, reposLive: false };
+/* ---------- Data: finished projects (data/projects.json), GitHub repos and books (data/books.json) ---------- */
+const data = { repos: null, books: null, works: [], reposLive: false };
 const THIS_SITE = { name: 'yoon57296.github.io', full_name: 'yoon57296/yoon57296.github.io', description: '지금 보고 있는 이 방. Three.js로 물건 하나하나를 코드로 만들었어요.', language: 'HTML', stargazers_count: 0, html_url: 'https://github.com/yoon57296/yoon57296.github.io', homepage: 'https://yoon57296.github.io', pushed_at: new Date().toISOString() };
 const reposReady = fetch('https://api.github.com/users/yoon57296/repos?per_page=100&sort=pushed')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -269,6 +275,10 @@ const reposReady = fetch('https://api.github.com/users/yoon57296/repos?per_page=
 const resumeReady = fetch('data/resume.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .catch(() => null);
+const worksReady = fetch('data/projects.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(j => (data.works = j.projects || []))
+  .catch(() => (data.works = []));
 const booksReady = fetch('data/books.json')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(j => (data.books = j.books || []))
@@ -277,7 +287,7 @@ const booksReady = fetch('data/books.json')
 /* ---------- Objects ---------- */
 const OBJECTS = {
   reading:  { label: '책장', sub: 'Books & reviews', pos: [-1.3, 1.4, -2.15], look: [-2.85, 1.2, -2.38] },
-  projects: { label: '프로젝트 진열장', sub: 'GitHub projects', pos: [2.3, 1.35, -1.45], look: [2.5, 1.2, -3.0] },
+  projects: { label: '프로젝트 진열장', sub: 'Projects', pos: [2.3, 1.35, -1.45], look: [2.5, 1.2, -3.0] },
   monitor:  { label: '컴퓨터', sub: 'Resume · Portfolio', pos: [1.0, 1.22, -1.7], look: [1.0, 1.05, -2.8] },
   console:  { label: '게임기', sub: 'Games', pos: [1.25, 1.25, -0.4], look: [2.9, 0.95, -0.4] },
   piano:    { label: '키보드', sub: 'Music', tpl: 'tpl-piano', pos: [-1.45, 1.35, -0.1], look: [-2.75, 0.85, -0.1] },
@@ -367,7 +377,14 @@ function showBook(i) {
 }
 function showRepoList() {
   const repos = data.repos || [];
-  const rows = el('div', { className: 'rows' });
+  const rows = el('div', { className: 'rows' }), works = el('div', { className: 'rows' });
+  data.works.forEach((w, i) => {
+    const row = el('button', { className: 'row', type: 'button' },
+      el('span', {}, el('b', { textContent: w.title }), el('small', { textContent: w.kind + (w.line ? ' · ' + w.line : '') })),
+      el('span', { className: 'side play', textContent: w.period }));
+    row.addEventListener('click', () => openWork(i));
+    works.append(row);
+  });
   repos.forEach((r, i) => {
     const row = el('button', { className: 'row', type: 'button' },
       el('span', {}, el('b', { textContent: r.name }), el('small', { textContent: r.description || '설명이 아직 없어요.' })),
@@ -376,12 +393,33 @@ function showRepoList() {
     rows.append(row);
   });
   showPanel([
-    el('div', { className: 'kicker', textContent: 'Project shelf · ' + repos.length + (repos.length === 1 ? ' box' : ' boxes') }),
+    el('div', { className: 'kicker', textContent: 'Project shelf · ' + (works.children.length + repos.length) + ' items' }),
     el('h2', { id: 'panel-title', textContent: '프로젝트 책장' }),
+    ...(works.children.length ? [el('p', { textContent: '끝낸 프로젝트는 모형으로 세워 두었어요. 누르면 만든 기록까지 볼 수 있어요.' }), works, el('h3', { textContent: 'GitHub' })] : []),
     el('p', { textContent: 'GitHub 저장소 하나가 상자 하나예요. 새 저장소를 공개하면 상자가 저절로 늘어나요.' }),
     rows,
     data.reposLive ? '' : el('p', { className: 'note', textContent: 'GitHub 목록을 불러오지 못해서 이 사이트 저장소만 보여주고 있어요.' })
   ]);
+}
+// a finished project: a short summary in the panel, its record page full screen like a game
+function showWork(i) {
+  const w = data.works[i];
+  const big = el('button', { className: 'cta', type: 'button', textContent: '기록 보관함 열기' });
+  // the model itself may do something too: IDOL 3D's scooter comes out of its card, by this button or by a second click on it
+  const pop = el('button', { className: 'cta ghost', type: 'button', hidden: !(hooks.canPop && hooks.canPop(i)) });
+  hooks.onPop = open => { pop.textContent = open ? '사진으로 돌려놓기' : '3D로 꺼내기'; }; hooks.onPop(false);
+  hooks.onReady = () => { pop.hidden = !(hooks.canPop && hooks.canPop(i)); };
+  pop.addEventListener('click', () => hooks.pop(i));
+  big.addEventListener('click', () => openGame({ id: w.id, title: w.title + ' 기록 보관함', href: w.href }));
+  showPanel([
+    el('div', { className: 'kicker', textContent: 'Project' }),
+    el('h2', { id: 'panel-title', textContent: w.title }),
+    el('div', { className: 'meta' }, el('span', { textContent: w.kind }), el('span', { textContent: w.period })),
+    el('p', { textContent: w.desc }),
+    el('div', { className: 'btns' }, big, pop),
+    el('div', { className: 'work-stats' }, ...(w.stats || []).map(([n, t]) => el('div', {}, el('b', { textContent: n }), el('span', { textContent: t })))),
+    w.note ? el('p', { className: 'note', textContent: w.note }) : ''
+  ], '← 프로젝트 책장', () => { hooks.onItem(null); showRepoList(); });
 }
 const readmeCache = {};
 function showRepo(i) {
@@ -473,6 +511,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !tv.hidden) { e.sto
 // overridden by the 3D scene so the camera also moves; these work without WebGL
 let openBook = i => { hooks.onItem('book', i); showBook(i); };
 let openRepo = i => { hooks.onItem('repo', i); showRepo(i); };
+let openWork = i => { hooks.onItem('work', i); showWork(i); };
 
 function bindClock() {
   const range = $('#time-range'), live = $('#time-live');
@@ -844,9 +883,28 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
       z += t + .003;
     });
   }
+  // finished projects stand on the first places as models (GLB in metres, base at 0, front towards +z); the boxes follow
+  const nWorks = () => Math.min(data.works.length, cols * rowsN);
+  function buildWorks(works) {
+    works.slice(0, cols * rowsN).forEach((w, i) => {
+      new GLTFLoader().setDRACOLoader(draco).loadAsync(w.model).then(({ scene: m }) => {
+        const [x, y] = slot(i), p = new THREE.Vector3(x, y + .003, .02), tag = { key: 'projects', item: { kind: 'work', index: i } };
+        // stands in for a whole box when picked, so the gaps in the model don't miss
+        const b = new THREE.Box3().setFromObject(m), size = b.getSize(new THREE.Vector3());
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+        b.getCenter(hit.position); hit.userData = { ...tag, proxy: true }; m.add(hit);
+        m.traverse(o => { if (!o.isMesh || o === hit) return; o.userData = tag; reg(o); [].concat(o.material).forEach(t => { t.userData.model = true; if (t.map) t.map.anisotropy = maxAniso; }); });   // full of small detail: lit brighter than a cardboard box
+        const stand = new THREE.Group(); stand.add(m); stand.position.copy(p); proj.add(stand);
+        const it = { mesh: stand, tick: null, popped: false, spin: 0, spinV: 0, kind: 'work', index: i, home: p.clone(), out: p.clone().add(new THREE.Vector3(0, .012, .03)), label: w.title, sub: w.kind };
+        items.push(it);
+        // a model may bring its own behaviour: a module whose default export returns a function called every frame
+        if (w.behaviour) import(new URL(w.behaviour, location.href).href).then(b => b.default({ THREE, model: m, maxAnisotropy: maxAniso })).then(f => { it.tick = f; if (hooks.onReady) hooks.onReady(); }).catch(err => console.error(err));
+      }).catch(err => console.error(err));
+    });
+  }
   function buildRepos(repos) {
-    repos.slice(0, cols * rowsN).forEach((r, i) => {
-      const [x, y] = slot(i), bw = cellW - .06, bh = cellH - .12, bd = PD - .07;
+    repos.slice(0, cols * rowsN - nWorks()).forEach((r, i) => {
+      const [x, y] = slot(i + nWorks()), bw = cellW - .06, bh = cellH - .12, bd = PD - .07;
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), [kraft, kraft, kraftDark, kraftDark, std('#ffffff', { map: labelTex(r), roughness: .85 }), kraft]);
       const p = new THREE.Vector3(x, y + bh / 2 + .003, .015);
       mesh.position.copy(p); proj.add(mesh); reg(mesh);
@@ -856,7 +914,8 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
     });
   }
   Promise.all([booksReady, document.fonts.ready]).then(([b]) => buildBooks(b));
-  Promise.all([reposReady, document.fonts.ready]).then(([r]) => buildRepos(r));
+  worksReady.then(buildWorks);
+  Promise.all([reposReady, worksReady, document.fonts.ready]).then(([r]) => buildRepos(r));
 
   /* guestbook: the newest comments pinned to the cork board as notes (board 1.5 x .76 m, title card on top) */
   const noteMats = [];
@@ -925,16 +984,18 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
   let yaw = touchMode ? VIEWS[viewI].yaw : innerWidth < innerHeight ? -.35 : 0, pitch = touchMode ? VIEWS[viewI].pitch : -.07;
   const stepView = d => { viewI = (viewI + d + VIEWS.length) % VIEWS.length; hideHint(); };
   const lookDir = () => new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
-  const objPos = new THREE.Vector3(), objLook = new THREE.Vector3();
+  const objPos = new THREE.Vector3(), objLook = new THREE.Vector3(), toPos = new THREE.Vector3(), toLook = new THREE.Vector3();
   const view = { cur: 0, goal: 0 };
   let selected = null, hoverItem = null, darkness = 0;
   const lampOn = () => state.lamp !== null ? state.lamp : darkness > .45;
   const ceilOn = () => state.ceil !== null ? state.ceil : darkness > .45;
   const locked = () => document.pointerLockElement === canvas;
   function moveTo(key) {
-    const o = OBJECTS[key]; state.focus = key; objLook.set(...o.look); objPos.set(...o.pos);
+    const o = OBJECTS[key], same = state.focus === key; state.focus = key; toLook.set(...o.look); toPos.set(...o.pos);
     // phones show less of the scene above the bottom sheet, so step back a little
-    if (isPhone()) objPos.sub(objLook).multiplyScalar(1.6).add(objLook);
+    if (isPhone()) toPos.sub(toLook).multiplyScalar(1.6).add(toLook);
+    if (!same) { objPos.copy(toPos); objLook.copy(toLook); }   // within the same thing the camera glides (see the frame loop)
+    if (key === 'projects') setGlow(key, false);   // the hover light on the cabinet's glass would veil what's inside
     view.goal = 1; hideHint(); tip.classList.remove('on');
     if (locked()) document.exitPointerLock();
   }
@@ -944,10 +1005,25 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
     moveTo(key); selected = null; openPanel(key);
   };
   hooks.onClose = () => { view.goal = 0; selected = null; };
-  hooks.onItem = (kind, i) => { selected = kind ? items.find(it => it.kind === kind && it.index === i) || null : null; };
+  hooks.onItem = (kind, i) => { if (state.focus === 'projects' && view.goal) moveTo('projects'); selected = kind ? items.find(it => it.kind === kind && it.index === i) || null : null; };
   openBook = i => { if (state.focus !== 'reading') moveTo('reading'); hooks.onItem('book', i); showBook(i); };
   openRepo = i => { if (state.focus !== 'projects') moveTo('projects'); hooks.onItem('repo', i); showRepo(i); };
+  openWork = i => { if (state.focus !== 'projects') moveTo('projects'); hooks.onItem('work', i); showWork(i); leanIn(i); };
 
+  // a finished project's model: the camera leans in to it, and back out with the list
+  function leanIn(i) {
+    const it = items.find(x => x.kind === 'work' && x.index === i); if (!it) return;
+    toLook.copy(proj.position).add(it.out); toLook.y += .125;
+    toPos.copy(toLook).add(new THREE.Vector3(.1, .07, 1).multiplyScalar(isPhone() ? .84 : .66));
+  }
+  // steering the model that is open: the mouse over the room, or a finger dragged sideways
+  let steer = null, steerT = 0;
+  const steering = () => state.focus === 'projects' && selected && selected.tick;
+  const steerTo = v => { steer = Math.max(-1, Math.min(1, v)); steerT = 0; };
+  const workAt = i => items.find(x => x.kind === 'work' && x.index === i);
+  const popItem = (it, open) => { if (!it || !it.tick || it.popped === open) return; it.popped = open; if (open) it.spin = it.spinV = 0; else it.spin = Math.atan2(Math.sin(it.spin), Math.cos(it.spin)); if (hooks.onPop) hooks.onPop(open); };   // goes back the short way round
+  hooks.canPop = i => { const it = workAt(i); return !!(it && it.tick); };
+  hooks.pop = i => { const it = workAt(i); if (it) popItem(it, !it.popped); };
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = $('#tip');
   const pickables = [room, read, proj];
   let hover = null, drag = null;
@@ -956,7 +1032,7 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
     ray.setFromCamera(ndc, camera); ray.far = locked() ? 4.5 : 30;
     for (const h of ray.intersectObjects(pickables, true)) {
       const o = h.object; if (!o.visible) continue;
-      const m = o.material; if (m && !Array.isArray(m) && m.depthWrite === false && o !== glass) continue;
+      const m = o.material; if (m && !Array.isArray(m) && m.depthWrite === false && o !== glass && !o.userData.proxy) continue;
       const k = o.userData.key; if (!k) return null;
       const it = o.userData.item ? items.find(i => i.kind === o.userData.item.kind && i.index === o.userData.item.index) : null;
       return { key: k, item: it || null };
@@ -965,24 +1041,28 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
   }
   function setHover(hit, x, y) {
     const key = hit ? hit.key : null;
-    if (key !== hover) { if (hover) setGlow(hover, false); hover = key; if (key) setGlow(key, true); }
+    if (key !== hover) { if (hover) setGlow(hover, false); hover = key; if (key && !(key === 'projects' && state.focus === key)) setGlow(key, true); }
     hoverItem = hit && hit.item || null;
     canvas.classList.toggle('pointing', !!key && !drag);
     document.body.classList.toggle('aim', !!key);
     if (key && (!state.focus || hoverItem)) {
-      const o = OBJECTS[key]; tip.replaceChildren(el('b', { textContent: hoverItem ? hoverItem.label : o.label }), el('small', { textContent: hoverItem ? hoverItem.sub : o.sub }));
+      const o = OBJECTS[key]; tip.replaceChildren(el('b', { textContent: hoverItem ? hoverItem.label : o.label }), el('small', { textContent: hoverItem ? (hoverItem === selected && hoverItem.tick ? (hoverItem.popped ? '눌러서 사진으로 돌려놓기' : '눌러서 3D로 꺼내기') : hoverItem.sub) : o.sub }));
       tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('on');
     } else tip.classList.remove('on');
   }
   function useHit(hit) {
-    if (hit && hit.item) (hit.item.kind === 'book' ? openBook : openRepo)(hit.item.index);
+    if (hit && hit.item && hit.item === selected && selected.tick) { popItem(selected, !selected.popped); setHover(null); }
+    else if (hit && hit.item) ({ book: openBook, repo: openRepo, work: openWork })[hit.item.kind](hit.item.index);
     else if (hit) { if (TOGGLES.includes(hit.key) || hit.key !== state.focus) activate(hit.key); }
     else if (state.focus) closePanel();
   }
   canvas.addEventListener('pointerdown', e => { if (locked()) return; drag = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false, id: e.pointerId, type: e.pointerType }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (locked()) { yaw -= e.movementX * .0022; pitch = Math.max(-1.35, Math.min(1.35, pitch - e.movementY * .0022)); return; }
+    if (steering() && e.pointerType === 'mouse') steerTo(e.clientX / Math.max(200, innerWidth - 460) * 2 - 1);
     if (drag && drag.id === e.pointerId) {
+      if (steering() && selected.popped) { const by = (e.clientX - (drag.px ??= drag.x)) * .011; drag.px = e.clientX; if (drag.moved) { selected.spin += by; selected.spinV = Math.max(-6, Math.min(6, by * 25)); } }
+      else if (steering() && e.pointerType !== 'mouse') steerTo((drag.steer ??= steer || 0) + (e.clientX - drag.x) / 110);
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.hypot(dx, dy) > 6) { drag.moved = true; canvas.classList.add('dragging'); hideHint(); }
       if (drag.moved && !state.focus && touchMode) peek = Math.max(-.3, Math.min(.3, -dx / innerWidth * 1.2));   // follows the finger a little
@@ -1069,7 +1149,8 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
     const indoor = Math.min(1, wv.lamp + wv.ceil);
     const spec = day > .5 ? lerp(.25, .5, day) * (1 - wv.gray * .4) : .12 + .18 * indoor;
     const envLight = day > .5 ? lerp(.55, 1, day) * (1 - wv.gray * .5) : .35 + .65 * indoor;
-    allMats.forEach(m => { m.envMapIntensity = m.userData.item ? envLight * .7 : m.userData.envLit ? envLight : spec; });
+    allMats.forEach(m => { if (m.userData.model) m.envMap = scene.environment;   // its own reference, so the intensity below counts
+      m.envMapIntensity = m.userData.model ? 1.2 + 3.3 * indoor * (1 - day) : m.userData.item ? envLight * .7 : m.userData.envLit ? envLight : spec; });
     bulbMats.forEach(m => { m.emissive.set('#ffc98a'); m.emissiveIntensity = 2.5 * wv.lamp; });
     if (ceilGlass) { ceilGlass.emissive.set('#fff1dc'); ceilGlass.emissiveIntensity = 1.6 * wv.ceil; }
     const noteGlow = Math.min(.6, day * (.25 + .25 * wv.dim) + .4 * indoor + .15 * wv.fairy);
@@ -1147,6 +1228,7 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
       }
     }
     view.cur += (view.goal - view.cur) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 3.2));
+    const kg = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.6); objPos.lerp(toPos, kg); objLook.lerp(toLook, kg);
     const f = eased(clamp01(view.cur));
     camPos.copy(player).lerp(objPos, f); camLook.copy(player).add(lookDir().multiplyScalar(3)).lerp(objLook, f);
     camera.position.copy(camPos); camera.lookAt(camLook);
@@ -1155,6 +1237,12 @@ vec3 lmDec(vec4 t, float s) { return pow(t.rgb, vec3(lmGamma)) * s; }`;
     if (locked() && (hoverT += dt) > .08) { hoverT = 0; setHover(pick(innerWidth / 2, innerHeight / 2), innerWidth / 2, innerHeight / 2 + 26); }
     const ki = reduceMotion ? 1 : 1 - Math.exp(-dt * 10);
     items.forEach(it => it.mesh.position.lerp(it === selected || it === hoverItem ? it.out : it.home, ki));
+    if ((steerT += dt) > 3.5 || !steering()) steer = null;   // left alone, it starts to sway again
+    items.forEach(it => { if (!it.tick) return;
+      if (it.popped && !(it === selected && state.focus === 'projects')) popItem(it, false);   // walking away puts it back
+      if (drag) it.spinV *= Math.exp(-dt * 10);
+      else if (it.popped && Math.abs(it.spinV) > .01) { if (!reduceMotion) it.spin += it.spinV * dt; it.spinV *= Math.exp(-dt * 3.2); }
+      it.tick(dt, camera, { look: it === selected ? steer : null, sway: state.focus === 'projects', still: reduceMotion, out: it.popped, spin: it.spin }); });
     blinkT += dt; if (blinkT > .55) { blinkT = 0; drawScreen(Math.floor(t / .55) % 2 === 0); }
     tvT += dt; if (tvT > .1 && !reduceMotion) { tvT = 0; drawTV(t); }
     applyEnvironment(dt, t);

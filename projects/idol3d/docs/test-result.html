@@ -1,0 +1,357 @@
+<p>2026-12-21 (월) 08:06~08:14 KST · 대상: (서비스 주소) (IDOL 3D, 빠른 모드)</p>
+<h2>한 줄 요약</h2>
+<p>10장을 동시에 올리면 서버가 한 번에 한 장씩 처리합니다. 한 장에 약 6.5초가 걸려서 1번째 사람은 8초, 10번째 사람은 66초 뒤에 결과를 받습니다. 모두 10번(100건) 돌렸고, 2~10차 90건은 모두 성공했습니다. 첫 시험(1차)에서만 10건 중 9건의 작업 기록과 파일이 중간에 사라졌고, 그 뒤 9번은 다시 생기지 않아 원인은 아직 모릅니다.</p>
+<h2>시험 방법</h2>
+<ul>
+<li><p>사진: 위키미디어 공용의 자유 이용 사진 10장 (물체 하나, 흰 배경). 출처는 맨 아래 표.</p></li>
+<li><p>보내는 방법: 사이트가 쓰는 주소 그대로 POST /api/v1/jobs/photo 10건을 같은 순간에 보냄 (윤석 님 PC의 Chrome에서 실행).</p></li>
+<li><p>기록: 각 작업을 1초마다 GET /api/v1/jobs/{id}로 확인해 대기·실행·완료 시각을 기록. 완료 뒤 /similar?limit=5로 닮은 물체 확인.</p></li>
+<li><p>모드: 기본값(빠른 모드), 설정 distill2_k10_g131072 (가우시안 131,072개).</p></li>
+<li><p>1명 기준(혼자 올릴 때): 양파 6.7초, 테이프 6.5초.</p></li>
+</ul>
+<h2>결과 요약</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>시험</th>
+<th>시작 (KST)</th>
+<th>조건</th>
+<th>접수</th>
+<th>3D 완성</th>
+<th>평균 완료 시간</th>
+<th>가장 늦은 완료</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1차</td>
+<td>08:06:33</td>
+<td>그날 첫 동시 시험</td>
+<td>10/10</td>
+<td>1/10 (9건 사라짐)</td>
+<td>–</td>
+<td>66.1초</td>
+</tr>
+<tr class="even">
+<td>2차</td>
+<td>08:10:22</td>
+<td>1차 직후</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>36.8초</td>
+<td>66.4초</td>
+</tr>
+<tr class="odd">
+<td>3차</td>
+<td>08:12:22</td>
+<td>연달아</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>36.8초</td>
+<td>66.2초</td>
+</tr>
+<tr class="even">
+<td>4차</td>
+<td>08:18:19</td>
+<td>약 5분 뒤</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>36.6초</td>
+<td>65.5초</td>
+</tr>
+<tr class="odd">
+<td>5차</td>
+<td>08:19:25</td>
+<td>연달아</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>36.7초</td>
+<td>66.4초</td>
+</tr>
+<tr class="even">
+<td>6차</td>
+<td>08:20:31</td>
+<td>연달아</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>36.6초</td>
+<td>66.1초</td>
+</tr>
+<tr class="odd">
+<td>7차</td>
+<td>08:21:37</td>
+<td>연달아</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>36.8초</td>
+<td>65.9초</td>
+</tr>
+<tr class="even">
+<td>8차</td>
+<td>08:22:43</td>
+<td>연달아</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>36.6초</td>
+<td>66.9초</td>
+</tr>
+<tr class="odd">
+<td>9차</td>
+<td>08:28:51</td>
+<td>5분 쉬고</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>37.0초</td>
+<td>65.3초</td>
+</tr>
+<tr class="even">
+<td>10차</td>
+<td>08:34:57</td>
+<td>5분 쉬고</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>37.4초</td>
+<td>67.3초</td>
+</tr>
+<tr class="odd">
+<td>합계</td>
+<td></td>
+<td></td>
+<td>100/100</td>
+<td>91/100</td>
+<td>36.8초 (2~10차)</td>
+<td>67.3초</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><p>올리기 응답: 0.3~2.3초, 모두 202 (접수).</p></li>
+<li><p>3D 만드는 시간 자체는 한 장에 6.4~6.6초로 일정합니다. 나머지는 모두 대기열에서 기다린 시간입니다.</p></li>
+<li><p>서버가 거부하거나 오류를 낸 요청은 없었습니다. 2차·3차 동안 서버는 끝까지 응답했습니다.</p></li>
+</ul>
+<h2>2차 시험 상세</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>순번</th>
+<th>사진</th>
+<th>대기 순서</th>
+<th>기다린 시간</th>
+<th>만든 시간</th>
+<th>전체</th>
+<th>STL 크기 (mm)</th>
+<th>닮은 물체 1위</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>02</td>
+<td>테이프</td>
+<td>1</td>
+<td>0초</td>
+<td>6.6초</td>
+<td>8.3초</td>
+<td>100×75×35</td>
+<td>armchair 0.05</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>축구공 (CG)</td>
+<td>1</td>
+<td>6.6초</td>
+<td>6.5초</td>
+<td>14.8초</td>
+<td>93×92×100</td>
+<td>alien 0.09</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>숯 다리미</td>
+<td>2</td>
+<td>13.0초</td>
+<td>6.4초</td>
+<td>20.2초</td>
+<td>50×90×100</td>
+<td>boombox 0.06</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>스피노사우루스 골격</td>
+<td>3</td>
+<td>19.4초</td>
+<td>6.6초</td>
+<td>26.7초</td>
+<td>35×100×42</td>
+<td>alien 0.04</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>돌 기둥머리</td>
+<td>4</td>
+<td>25.9초</td>
+<td>6.4초</td>
+<td>33.2초</td>
+<td>100×67×78</td>
+<td>armchair 0.06</td>
+</tr>
+<tr class="even">
+<td>01</td>
+<td>양파</td>
+<td>5</td>
+<td>32.3초</td>
+<td>6.4초</td>
+<td>39.8초</td>
+<td>81×84×100</td>
+<td>egg chair 0.08</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>손목시계</td>
+<td>6</td>
+<td>38.6초</td>
+<td>6.4초</td>
+<td>46.3초</td>
+<td>74×69×100</td>
+<td>armchair 0.08</td>
+</tr>
+<tr class="even">
+<td>05</td>
+<td>안락의자</td>
+<td>7</td>
+<td>45.0초</td>
+<td>6.4초</td>
+<td>52.9초</td>
+<td>80×76×100</td>
+<td><strong>armchair 0.46</strong></td>
+</tr>
+<tr class="odd">
+<td>08</td>
+<td>딸기</td>
+<td>8</td>
+<td>51.3초</td>
+<td>6.4초</td>
+<td>59.4초</td>
+<td>75×100×75</td>
+<td><strong>strawberry 0.93</strong></td>
+</tr>
+<tr class="even">
+<td>09</td>
+<td>통조림</td>
+<td>9</td>
+<td>57.4초</td>
+<td>6.4초</td>
+<td>66.4초</td>
+<td>100×100×59</td>
+<td>alien 0.10</td>
+</tr>
+</tbody>
+</table></div>
+<p>3차도 거의 같습니다: 8.2 / 14.7 / 20.1 / 26.6 / 33.2 / 39.7 / 46.4 / 52.9 / 59.5 / 66.2초. 30건 모두 카메라 맞추기 결과는 reliable: false였습니다.</p>
+<h2>추가 시험: 사라짐이 다시 생기는지</h2>
+<p>4~10차 70건도 모두 완료됐고, 그동안 이미 끝난 작업 81건 중 사라진 것은 0건이었습니다. 08:18~08:37 KST에 돌렸고(회차별 숫자는 결과 요약 표), 10초마다 끝난 작업 81건을 모두 다시 조회했습니다(43번).</p>
+<ul>
+<li><p>연달아 50건, 5분 쉬고 20건 모두 성공해서, 단순히 동시에 많이 올리거나 잠깐 쉬었다 올리는 것만으로는 다시 생기지 않았습니다.</p></li>
+<li><p>빈도: 10번 중 1번(1차)입니다. 횟수가 적어서 실제 확률은 넓게 잡으면 0.3%~45% 사이(95% 신뢰구간)라 "드물다"고만 말할 수 있습니다.</p></li>
+<li><p>1차만 달랐던 점: 그날 첫 동시 시험이었고, 그 전에 서버가 한동안 쉬고 있었습니다. 접수 응답도 최대 2.3초로 다른 회차(최대 1.9초)보다 조금 느렸습니다. 그리고 시험 전에 끝난 다른 작업 2건도 같이 사라져서, 서버 쪽에서 작업 기록이 한 번 통째로 초기화된 것 같습니다(재시작 등). 몇 시간 쉰 뒤의 첫 사용은 이번에 다시 시험하지 못했습니다.</p></li>
+<li><p>3D 만드는 시간은 70건 모두 6.42~6.67초(평균 6.48초)로 일정했습니다.</p></li>
+</ul>
+<h2>1차 시험에서 생긴 일</h2>
+<ul>
+<li><p>10건 모두 202로 접수되고 대기 순서(1~9)를 받았습니다.</p></li>
+<li><p>통조림(9번째) 작업만 완료로 확인됐습니다. 이 작업의 wait_s가 56.4초라서, 앞의 8건은 실제로 처리된 것으로 보입니다.</p></li>
+<li><p>그런데 나머지 9건은 1초 간격 확인에서 한 번도 '완료'로 보이지 않았고, 약 2분 30초 뒤에는 GET /api/v1/jobs/{id}가 모두 404 not_found("작업을 찾지 못했습니다.")를 돌려줬습니다. 네 번 다시 물어도 같았고, /media/jobs/{id}/model.glb도 404였습니다.</p></li>
+<li><p>시험 전에 혼자 올렸던 양파·테이프 작업(08:00 무렵)도 이때 함께 404가 됐습니다.</p></li>
+<li><p>2차·3차에서는 다시 생기지 않았고, 1차의 통조림 작업과 2차 작업 10건은 3차가 끝난 뒤에도 남아 있었습니다. 그래서 '최근 N개만 남기는' 규칙은 아닌 것 같습니다.</p></li>
+<li><p>확인할 것: 서버 로그에서 08:06~08:09 KST 사이에 재시작이나 오류가 있었는지, 작업 기록을 파일에 쓸 때 동시에 쓰면 덮어쓰는 문제가 없는지. 바깥에서 본 것이라 원인은 추정입니다.</p></li>
+</ul>
+<h2>해석</h2>
+<ul>
+<li><p>서버는 버팁니다. 10명이 동시에 올려도 거부나 오류 없이 모두 받아서 순서대로 처리했습니다 (2차·3차 기준).</p></li>
+<li><p>다만 GPU 작업이 한 번에 하나라서, 10번째 사람은 약 1분을 기다립니다. 1분에 약 9장을 처리하는 셈입니다.</p></li>
+<li><p>대기 화면이 순서를 보여 주고 있어서("대기열 다음 차례" 등) 기다리는 사람은 상황을 알 수 있습니다. 예상 남은 시간(순서 × 약 6.5초)을 함께 보여 주면 더 좋겠습니다.</p></li>
+<li><p>1차의 작업 기록 사라짐은 시연 중에 생기면 사용자가 결과를 잃는 문제라서, 제출 전에 원인을 확인하는 게 좋겠습니다.</p></li>
+</ul>
+<h2>닮은 물체(추천) 짧은 평</h2>
+<ul>
+<li><p>카탈로그에 같은 종류가 있으면 잘 맞습니다: 딸기 → strawberry 0.93, 안락의자 → armchair 0.46.</p></li>
+<li><p>카탈로그에 없는 물체(양파, 시계, 통조림 등)는 점수가 0.1 아래로 낮고 1위가 엉뚱합니다(alien 등). 화면에서는 이런 경우 "닮은 물체 없음"으로 나와서 문제는 없어 보입니다. 카탈로그가 작아서 생기는 한계입니다.</p></li>
+</ul>
+<h2>참고</h2>
+<ul>
+<li><p>제 쪽 클라우드 브라우저에는 WebGL2가 없어서 결과 화면의 3D 보기는 “3D를 보여 줄 수 없습니다”로 나왔습니다. 서버 문제가 아니라 그 브라우저의 한계입니다. 3D 모양 자체는 눈으로 확인하지 못했습니다.</p></li>
+<li><p>시험으로 서버에 작업 91건이 남아 있습니다 (1차 통조림 1건 + 2~10차 90건).</p></li>
+</ul>
+<h2>사진 출처 (위키미디어 공용)</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>순번</th>
+<th>파일</th>
+<th>만든 사람</th>
+<th>라이선스</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>Onion on White.JPG</td>
+<td>Colin</td>
+<td>CC BY-SA 3.0</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>Tape Roll isolated on White Background.jpg</td>
+<td>Jonatan Svensson Glad</td>
+<td>CC BY-SA 4.0</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>Charcoal iron 03.jpg</td>
+<td>Nikodem Nijaki</td>
+<td>CC BY-SA 3.0</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>Ball white black.jpg</td>
+<td>Pati.latek</td>
+<td>CC BY-SA 4.0</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>Länstol av bergère-typ, 1700-talets mitt - Hallwylska museet - 110046.tif</td>
+<td>Hallwylska museet</td>
+<td>퍼블릭 도메인</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>Spinosaurus white background.jpg</td>
+<td>Mariomassone</td>
+<td>CC BY-SA 3.0</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>Fossil wristwatch with white background.jpg</td>
+<td>Cvmontuy</td>
+<td>CC BY-SA 4.0</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td>Strawberry on white background.jpg</td>
+<td>Joselodos</td>
+<td>CC0</td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td>Can with a white background.png</td>
+<td>LeafGrean123</td>
+<td>CC0</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Pataliputra capital (white background).jpg</td>
+<td>Ministry of Culture (India)</td>
+<td>GODL-India</td>
+</tr>
+</tbody>
+</table></div>
+<p>모두 위키미디어 공용의 960px 또는 1280px 썸네일을 그대로 올렸습니다.</p>

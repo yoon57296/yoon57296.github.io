@@ -1,0 +1,395 @@
+<p>사진 한 장을 올리면 휴대폰과 컴퓨터에서 돌려 볼 수 있는 3D가 되는 웹 서비스다. 사진 한 장으로 3D를 만드는 디퓨전 모델 Idol의 계산 횟수를 100번에서 10번으로 줄여서, 한 장에 66.5초 걸리던 일을 8.1초로 만들었다(RTX 5060 Ti, 사진 40장 기준).</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>폴더</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Orbit/</td>
+<td>모델 경량화 코드, 실험 기록, 서버가 실제로 불러 쓰는 웹 화면(frontend/), 추천용 데이터(catalog/)</td>
+</tr>
+<tr class="even">
+<td>Orbit-frontend/</td>
+<td>같은 웹 화면과 화면 테스트, 실행 화면 그림</td>
+</tr>
+<tr class="odd">
+<td>Orbit-backend/</td>
+<td>Django 서버: API, GPU 작업 대기열, 커뮤니티, 동영상 변환</td>
+</tr>
+<tr class="even">
+<td>database/</td>
+<td>데이터 파일(fixture)을 빈 데이터베이스에 불러오는 작은 Django 앱</td>
+</tr>
+</tbody>
+</table></div>
+<h2>A. 팀원과 맡은 일</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>팀원</th>
+<th>맡은 일</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>김윤석</td>
+<td>3D 생성 모델(Idol) 경량화: 측정, int8 양자화, 스텝 증류 학습, 카메라 다시 맞추기 실험. 동영상 → 3D 모델 조사·비교와 선정(LoopMap). 닮은 물체 추천의 방식과 데이터 830개. 웹 화면 전체(동영상 화면 포함)</td>
+</tr>
+<tr class="even">
+<td>신무결</td>
+<td>Django API 서버: GPU 작업 처리와 대기열, 결과 보관과 접근 제한, 커뮤니티 API. 동영상 → 3D 변환 서버. 배포와 운영</td>
+</tr>
+</tbody>
+</table></div>
+<p>동영상 → 3D는 두 사람이 함께 했다. 김윤석이 모델을 고르고 화면을 만들었고, 신무결이 변환 코드를 서버에 붙였다.</p>
+<h2>B. 목표와 실제 구현 정도</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>목표</th>
+<th>결과</th>
+<th>확인한 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>원본보다 5배 빠르게</td>
+<td>이룸</td>
+<td>66.5초 → 8.1초(8.2배)</td>
+</tr>
+<tr class="even">
+<td>GPU 메모리 8 GB 이하</td>
+<td>이룸</td>
+<td>최대 5.19 GiB</td>
+</tr>
+<tr class="odd">
+<td>품질 차이(LPIPS) 0.1 이하</td>
+<td>이룸</td>
+<td>0.066</td>
+</tr>
+<tr class="even">
+<td>사진 → 3D 서비스</td>
+<td>됨</td>
+<td>서버(RTX 5070 Ti)에서 한 장에 6.4~6.6초(12/21). 12/23에는 올리고 14.4초 만에, 바로 이어 올린 사진은 7.6초 만에 3D가 됐다. GLB와 STL도 내려받았다</td>
+</tr>
+<tr class="odd">
+<td>여러 명이 동시에 쓰기</td>
+<td>됨</td>
+<td>12/21에 10장씩 10번 시험해 100건 중 91건이 완료됐다. 첫 묶음의 9건은 쿠키 발급 순서 문제였고 12/22에 고쳤다. 12/23에 그 첫 묶음처럼 10장을 한꺼번에 한 번 다시 올렸고, 모두 완료됐다. 가장 빠른 결과는 7.9초, 가장 늦은 결과는 65.1초 만에 나왔다</td>
+</tr>
+<tr class="even">
+<td>닮은 물체 추천</td>
+<td>됨</td>
+<td>실제 물체 830개의 벡터로 비교. 시험 사진 12장 중 9장에서 같은 종류가 위에 나왔다. 서비스에서도 용 그림에 용 장난감이 1위로 나왔다(0.71, 12/23)</td>
+</tr>
+<tr class="odd">
+<td>커뮤니티</td>
+<td>됨</td>
+<td>글·댓글·답글·추천·비추천·인기글·검색</td>
+</tr>
+<tr class="even">
+<td>동영상 → 3D</td>
+<td>됨, 품질은 영상에 따라 다름</td>
+<td>12/23에 실제 서버에서 두 영상으로 시험했다. 기념상 둘레를 돌며 찍은 영상은 서버에서 27.0초 만에 3D가 됐고, 옆으로 돌려도 모양이 유지된다. 앞으로만 움직이며 찍은 거실 영상(24초)은 21.2초 걸렸고, 옆으로 돌리면 모양이 무너진다</td>
+</tr>
+<tr class="odd">
+<td>페이지 5개 이상</td>
+<td>7개</td>
+<td>첫 화면, 결과, 커뮤니티 목록, 인기글, 글, 글쓰기, 작동 원리</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>휴대폰.</strong> 실제 휴대폰이 아니라 안드로이드 15 에뮬레이터의 크롬으로 확인했다(12/23). 사진은 올리고 13.4초, 36초짜리 기념상 영상은 75.2초 만에 3D가 됐고 손가락으로 돌리기와 확대도 됐다. 영상은 올리는 데만 약 45초가 걸렸고 서버가 만든 시간은 26.8초다. 실제 휴대폰의 속도와 아이폰 사파리는 확인하지 못했다.</p>
+<p><strong>실제 사진.</strong> 누구나 쓸 수 있는(CC0) 실제 사진 6장을 서비스에 올려 보았다(12/23). 여섯 장 모두 3D가 됐고 서버에서 한 장에 6.5~6.7초 걸렸다. 닮은 물체는 4장에서 나왔고, 안락의자가 0.77로 가장 높았다. 선인장과 나막신은 목록에 비슷한 물체가 없다고 나왔다.</p>
+<h2>C. 데이터 구조(ERD)</h2>
+<p>작업과 추천 목록은 폴더로, 커뮤니티는 SQLite의 네 표로 저장한다. 작업 결과는 1시간 뒤에 지우고, 글에 붙인 3D는 글과 함께 남긴다.</p>
+<pre><code>erDiagram
+JOB }o--o{ CATALOG_ITEM : &quot;닮은 물체 상위 5개&quot;
+POSTS |o--o| JOB : &quot;붙인 3D&quot;
+POSTS ||--o{ COMMENTS : &quot;댓글&quot;
+COMMENTS |o--o{ COMMENTS : &quot;답글&quot;
+POSTS ||--o{ VOTES : &quot;추천·비추천&quot;
+POSTS ||--o{ ASSETS : &quot;3D 사본&quot;
+JOB {
+string id PK
+string status
+string owner
+file model
+float embedding
+}
+CATALOG_ITEM {
+string id PK
+file thumb
+float embedding
+}
+POSTS {
+int id PK
+string tag
+string title
+string body
+string nickname
+string password_hash
+string created_at
+string job_id
+int views
+int up
+int down
+}
+COMMENTS {
+int id PK
+int post_id FK
+int parent_id
+string nickname
+string body
+string password_hash
+string created_at
+}
+VOTES {
+int post_id PK
+string voter PK
+}
+ASSETS {
+int post_id PK
+string name PK
+blob data
+}</code></pre>
+<p>embedding은 숫자 1,280개짜리 벡터다. owner는 올린 브라우저를 구분하는 쿠키 값이고, voter는 같은 브라우저가 두 번 투표하지 못하게 막는 값이다.</p>
+<p><strong>데이터 출처.</strong> 추천 목록은 Google Research가 실제 물체를 스캔해 공개한 Google Scanned Objects에서 830개를 골랐다. 모두 CC BY 4.0이라 출처를 밝히면 쓸 수 있고, 물체마다 이용 조건을 읽어 CC BY 4.0이 아니면 멈추도록 했다. 자료는 Orbit/catalog/fixtures/catalog_gso.json에, 출처 표는 Orbit/catalog/gso/sources.csv에 있다.</p>
+<p><strong>데이터 불러오기.</strong> database/의 Django 앱이 추천 물체와 커뮤니티 예시 글을 빈 SQLite에 불러온다. 서비스 서버는 이 앱 대신 위의 폴더와 SQLite 표를 직접 읽는다.</p>
+<pre><code>cd database
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py loaddata catalog_gso community
+python manage.py test</code></pre>
+<p>Linux의 Python 3.11과 3.13(Django 5.2.20)에서 빈 데이터베이스에 불러와 851개가 모두 들어갔고 자동 시험 3개도 통과했다(12/23). 물체 830개, 글 8개, 댓글 13개다. Windows에서는 실행해 보지 않았다.</p>
+<h2>D. 추천 방식</h2>
+<ol type="1">
+<li><p>3D를 만들 때 모델이 사진을 DINOv3로 읽는다. 그중 사진 전체를 요약하는 숫자 1,280개를 꺼내 길이를 1로 맞춘다. 3D를 만드는 김에 나오는 값이라 따로 계산하지 않는다.</p></li>
+<li><p>추천 목록의 물체도 같은 방법으로 벡터를 미리 만들어 두었다.</p></li>
+<li><p>두 벡터를 짝끼리 곱해 더한다(코사인 유사도). 1에 가까울수록 닮았고, 높은 순서로 5개를 고른다.</p></li>
+<li><p>1위가 0.2보다 낮으면 "비슷한 물체가 없다"고 알리고 가까운 3개를 흐리게 보여 준다. 0.2는 예시 사진을 눈으로 보고 정한 값이다.</p></li>
+</ol>
+<p>이름이나 분류를 쓰지 않고 생김새만으로 고르므로, 설명이 없는 사진에도 추천할 수 있다. 동영상 결과는 물체가 아니라 장소 전체라서 추천하지 않는다.</p>
+<h2>E. 핵심 기능</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>기능</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>사진 → 3D</td>
+<td>올리면 대기열에 들어가고, 순번과 예상 시간을 보여 준다. 끝나면 바로 돌려 본다</td>
+</tr>
+<tr class="even">
+<td>동영상 → 3D</td>
+<td>60초, 200 MiB까지의 MP4·MOV에서 최대 48장을 뽑아 카메라 위치를 찾고, 그 장면을 3D로 만든다</td>
+</tr>
+<tr class="odd">
+<td>내려받기</td>
+<td>GLB(색 있음)와 STL(3D 프린터용)</td>
+</tr>
+<tr class="even">
+<td>닮은 물체</td>
+<td>위 D의 방식으로 5개</td>
+</tr>
+<tr class="odd">
+<td>커뮤니티</td>
+<td>로그인 없이 닉네임과 비밀번호로 쓴다. 결과 화면에서 내 3D를 글에 붙일 수 있다</td>
+</tr>
+<tr class="even">
+<td>작동 원리</td>
+<td>경량화와 추천을 그림과 숫자로 설명하는 페이지</td>
+</tr>
+<tr class="odd">
+<td>화면</td>
+<td>휴대폰과 컴퓨터, 밝은 화면과 어두운 화면</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>RESTful API.</strong> 주소는 자원으로, 하는 일은 HTTP 메서드로 나눈다.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>요청</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GET /api/v1/health</td>
+<td>서버 상태와 대기 수</td>
+</tr>
+<tr class="even">
+<td>POST /api/v1/jobs/photo, /jobs/video</td>
+<td>작업 올리기</td>
+</tr>
+<tr class="odd">
+<td>GET /api/v1/jobs/&lt;id&gt;</td>
+<td>진행 상황과 결과 주소</td>
+</tr>
+<tr class="even">
+<td>GET /api/v1/jobs/&lt;id&gt;/similar</td>
+<td>닮은 물체</td>
+</tr>
+<tr class="odd">
+<td>/api/v1/community/posts, /posts/&lt;id&gt;</td>
+<td>글 목록·쓰기·보기·고치기·지우기</td>
+</tr>
+<tr class="even">
+<td>/api/v1/community/posts/&lt;id&gt;/comments, /votes</td>
+<td>댓글, 추천</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>외부 API.</strong> 추천용 물체 데이터는 직접 스캔할 수 없어서 Gazebo Fuel의 공개 API로 이름, 이용 조건, 사진을 받아 모았다(Orbit/scripts/build_catalog.py).</p>
+<h2>F. 생성형 AI 활용</h2>
+<p><strong>서비스의 핵심이 생성형 AI다.</strong> Idol은 사진에 보이지 않는 뒤쪽까지 채워 3D 가우시안(작은 색 점 여러 개로 물체를 나타내는 방식)을 만든다. 디퓨전은 잡음에서 시작해 여러 번 다듬는데, 원본은 50번을 다듬느라 오래 걸렸다. 우리는 다듬는 횟수와 숫자의 정밀도를 줄였다.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>설정</th>
+<th>한 장에 걸린 시간</th>
+<th>원본 대비</th>
+<th>최대 메모리</th>
+<th>원본과의 차이(LPIPS)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>원본, 50번</td>
+<td>66.5초</td>
+<td>1배</td>
+<td>5.01 GiB</td>
+<td>기준</td>
+</tr>
+<tr class="even">
+<td>int8, 20번</td>
+<td>23.4초</td>
+<td>2.8배</td>
+<td>4.71 GiB</td>
+<td>0.038</td>
+</tr>
+<tr class="odd">
+<td>int8, 10번</td>
+<td>11.7초</td>
+<td>5.7배</td>
+<td>4.71 GiB</td>
+<td>0.060</td>
+</tr>
+<tr class="even">
+<td><strong>증류 학생, 10번(서비스 기본)</strong></td>
+<td><strong>8.1초</strong></td>
+<td><strong>8.2배</strong></td>
+<td><strong>5.19 GiB</strong></td>
+<td><strong>0.066</strong></td>
+</tr>
+<tr class="odd">
+<td>증류 학생, 5번</td>
+<td>4.9초</td>
+<td>13.7배</td>
+<td>5.19 GiB</td>
+<td>0.074</td>
+</tr>
+</tbody>
+</table></div>
+<p>측정 조건은 사진 40장, 시드 하나, RTX 5060 Ti 16GB다. LPIPS는 낮을수록 원본과 비슷하다. 가우시안 수도 절반인 131,072개로 줄여 파일이 17.0 MiB에서 8.5 MiB가 됐고, LPIPS는 0.0660에서 0.0661로 거의 같았다.</p>
+<p><strong>개발에 쓴 AI 도구.</strong> Claude Code로 학습·평가 코드와 웹 화면 코드를 함께 썼다. 무엇을 할지와 결과를 받아들일지는 팀원이 정했다.</p>
+<h2>G. 서비스 주소와 실행 화면</h2>
+<p>기념상과 거실 영상의 출처는 Pexels다.</p>
+<p>실행 방법은 Orbit-backend/README.md에 있다. 세 폴더를 나란히 둔 채로 따라 하면 된다.</p>
+<h2>H. Git 사용 원칙과 키 관리</h2>
+<p><strong>브랜치 원칙.</strong> main은 서비스에 올리는 상태다. 화면 작업은 따로 브랜치를 만들어 하고, 김윤석이 확인한 뒤 PR로 합친다.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>브랜치</th>
+<th>쓰임</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>main</td>
+<td>서비스에 올리는 코드</td>
+</tr>
+<tr class="even">
+<td>claude/fervent-feynman-ddh048</td>
+<td>화면 보완, 커뮤니티, 작동 원리, 추천 데이터 830개(PR 1·2)</td>
+</tr>
+<tr class="odd">
+<td>video-front</td>
+<td>동영상 → 3D 화면(PR 3)</td>
+</tr>
+<tr class="even">
+<td>phone-fixes</td>
+<td>휴대폰에서 찾은 문제 세 곳 수정(PR 4)</td>
+</tr>
+</tbody>
+</table></div>
+<p>브랜치 이름은 두 저장소(Orbit, Orbit-frontend)에서 같다. Orbit-backend는 한 사람이 맡아 main만 썼다.</p>
+<p>위 브랜치는 개발한 GitHub 저장소의 것이다. 이 GitLab 저장소는 세 저장소를 커밋 기록째 합친 제출용이라 master만 쓴다.</p>
+<p><strong>브랜치 문제와 해결(12/22).</strong> 추천 데이터 브랜치와 동영상 브랜치가 같은 파일(UploadScreen.js, Showcase.js)을 고쳐서 합칠 때 충돌했다. 한쪽은 서버가 꺼졌다는 안내를, 다른 쪽은 동영상 문구를 같은 자리에 넣은 것이 원인이었다. 추천 데이터를 먼저 main에 합치고, 동영상 브랜치에서 새 main을 받아 두 내용을 모두 남긴 뒤 다시 점검하고 합쳤다. 오래 나란히 가는 브랜치는 main을 더 자주 받아야 한다는 것을 배웠다.</p>
+<p><strong>커밋 원칙.</strong> 첫 줄에 무엇을 바꿨는지 쓰고, 본문에 바꾼 내용과 확인한 방법을 적는다.</p>
+<p><strong>키 관리.</strong> 외부 서비스 키를 쓰지 않는다. Django SECRET_KEY는 서버를 켤 때마다 새로 만들어 저장소에 남지 않는다. 커뮤니티 비밀번호는 해시로만 저장한다. 모델 가중치와 사용자 파일은 저장소에 올리지 않았다.</p>
+<p><strong>라이선스.</strong> 우리 코드와 Idol은 Apache-2.0이다. 동영상에 쓴 LoopMap은 비상업 연구용 조건이라 이 기능은 상업적으로 쓸 수 없다. 자세한 출처는 Orbit/NOTICE와 Orbit/docs/licenses.md에 있다.</p>
+<h2>단계별로 배운 것</h2>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>단계</th>
+<th>한 일</th>
+<th>배운 것</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>원본 측정</td>
+<td>사진 40장의 시간, 메모리, 품질을 기준으로 잡음</td>
+<td>시간의 대부분이 사진을 다듬는 반복에 있어서, 줄일 곳이 분명했다</td>
+</tr>
+<tr class="even">
+<td>양자화와 횟수 줄이기</td>
+<td>int8과 20번·10번 비교</td>
+<td>int8은 메모리를 줄였고, 속도는 주로 반복 횟수를 줄여서 빨라졌다</td>
+</tr>
+<tr class="odd">
+<td>증류</td>
+<td>원본의 결과를 따라 하도록 1,053개 경로로 학생 모델을 학습</td>
+<td>적은 횟수로도 품질을 지키려면 그 횟수에 맞춰 다시 가르쳐야 한다. 5번으로 줄인 학습 없는 모델보다 40장 중 32장에서 나았다</td>
+</tr>
+<tr class="even">
+<td>웹 화면</td>
+<td>Vue와 three.js로 3D 보기</td>
+<td>10초 가까이 기다리게 할 때는 순번과 남은 단계를 보여 줘야 한다</td>
+</tr>
+<tr class="odd">
+<td>서버</td>
+<td>GPU 하나로 여러 사람의 요청 처리</td>
+<td>GPU 작업은 한 줄로 세우고, 화면은 짧게 자주 물어보게 하는 편이 안정적이다</td>
+</tr>
+<tr class="even">
+<td>동영상</td>
+<td>카메라 위치를 찾고 장면을 학습</td>
+<td>사진 한 장과 달리 여러 방향의 장면이 있어야 하고, 찍지 않은 방향은 번진다</td>
+</tr>
+</tbody>
+</table></div>
+<h2>어려웠던 점과 푼 방법</h2>
+<ul>
+<li><p><strong>첫 증류 학습 실패:</strong> 모든 학습 경로가 같은 잡음에서 출발해 학생이 그 잡음만 외웠다. 검증도 같은 잡음이라 드러나지 않았고, 다른 시드로 재고서야 알았다. 잡음을 사진마다 다르게 해 다시 학습하니 LPIPS가 0.125에서 0.063이 됐다(사진 8장).</p></li>
+<li><p><strong>사진과 3D의 크기가 어긋남:</strong> Idol은 물체를 약 0.67배로 작게 그린다. 카메라를 다시 맞추니 겹침(IoU)이 0.56에서 0.96으로 올랐다(14장). 한 장에 3~4초가 더 들어 서비스에서는 껐다.</p></li>
+<li><p><strong>동시에 올린 9건이 사라짐:</strong> 첫 화면에서 쿠키를 받기 전에 여러 장을 올리면 요청마다 다른 사용자로 처리됐다. 첫 화면을 열 때 쿠키를 주도록 고쳤고, 다시 시험하니 10건이 모두 완료됐다.</p></li>
+<li><p><strong>라이선스:</strong> 메시를 만들던 pymeshlab이 GPL이라 Open3D로 바꿨다.</p></li>
+</ul>
+<h2>한계</h2>
+<ul>
+<li><p>품질은 사진 40장, 시드 하나로 비교했다. 두 사람이 설정을 가리고 매긴 점수에서 확실한 차이는 int8 20번과 int8 10번 사이에서만 나왔다.</p></li>
+<li><p>품질을 숫자로 비교한 40장은 모두 배경이 깨끗한 그림이다. 실제 사진 6장은 눈으로만 봤다. 물체에 닿아 보이는 전선이나 끈은 함께 3D가 되고, 머그컵의 김은 굳은 덩어리가 되며, 작은 글씨는 뭉개졌다.</p></li>
+<li><p>사진에 보이지 않는 뒷면은 모델이 짐작한 것이다.</p></li>
+<li><p>닮은 물체 830개는 사진만 있고 3D 파일은 없다.</p></li>
+</ul>

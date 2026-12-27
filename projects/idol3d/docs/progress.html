@@ -1,0 +1,332 @@
+<p>2026년 12월 10일 · 윤석</p>
+<h2>12/12 갱신: 지금 상태</h2>
+<p>경량화는 끝났고, 프로젝트는 강사님 요구에 맞춰 "휴대폰 사진·동영상 → 3D + 비슷한 물체 추천" 서비스로 넓어졌다. 아래 12/10 내용 중 역할과 신무결 트랙의 할 일은 이 절이 우선한다.</p>
+<p><strong>경량화 결과 (평가 이미지 40장, 시드 42, RTX 5060 Ti)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>설정</th>
+<th>한 장</th>
+<th>원본 대비</th>
+<th>LPIPS 평균</th>
+<th>블라인드 육안 점수 (5점)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>K=10 학생 (서버용 추천)</td>
+<td>8.1초</td>
+<td>8.2배</td>
+<td>0.066</td>
+<td>4.25 / 4.10</td>
+</tr>
+<tr class="even">
+<td>int8 + 10스텝</td>
+<td>11.7초</td>
+<td>5.7배</td>
+<td>0.060</td>
+<td>3.85 / 3.80</td>
+</tr>
+<tr class="odd">
+<td>int8 + 20스텝 (품질 모드 후보)</td>
+<td>23.4초</td>
+<td>2.8배</td>
+<td>0.038</td>
+<td>4.40 / 4.55</td>
+</tr>
+<tr class="even">
+<td>K=5 학생</td>
+<td>4.9초</td>
+<td>13.7배</td>
+<td>0.074</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>원본 50스텝</td>
+<td>66.5초</td>
+<td>1배</td>
+<td>0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><p>증류 학생은 같은 계산량의 학습 없는 방법보다 40장 중 32장에서 낫다(미리 정한 세 조건 모두 충족). G3 판정은 윤석·신무결 확정 대기.</p></li>
+<li><p>육안 점수는 두 사람이 어느 설정인지 모르고 매긴 값(윤석 / 팀원)이다. K=10 학생은 1~2점이 한 번도 없었다.</p></li>
+<li><p>가우시안 131,072개로 줄이면 .ply가 17 → 8.5 MiB, 품질은 그대로다.</p></li>
+</ul>
+<p><strong>새로 만든 것</strong></p>
+<ul>
+<li><p>웹 3D 뷰어(Spark): 사진 찍은 방향으로 처음 보여 주고, 두 결과를 나란히 같이 돌린다. PC에서 60 fps. 휴대폰 측정은 아직.</p></li>
+<li><p>추천용 특징 벡터: 3D를 만들 때 DINOv3 벡터(1,280차원)를 같이 저장(추가 1~3.5 ms). 데모 94장 DB에서 같은 종류끼리 잘 모이고, DB에 비슷한 게 없으면 점수가 0.15 아래로 떨어진다.</p></li>
+<li><p>3D 파일 내보내기: 가우시안 → 메시 → 2만 면 GLB + Draco 50~71 KB(가우시안의 약 1/150). 화질은 가우시안이 낫고, GLB는 다른 3D 프로그램·AR용 내려받기로 쓴다.</p></li>
+<li><p>API 약속 초안(Orbit docs/api.md): 사진·동영상 올리기, 상태, 결과, 추천.</p></li>
+</ul>
+<p><strong>역할 (12/11 변경)</strong></p>
+<ul>
+<li><p>윤석: 모델, 프런트(Vue 또는 바닐라 JS), 추천 특징 벡터·화면.</p></li>
+<li><p>신무결: 백엔드(Django, 신무결 PC 서버), 동영상 → 3DGS 복원, 추천 저장·검색.</p></li>
+</ul>
+<p><strong>신무결 트랙 지금 할 일</strong></p>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />DINOv3 승인 신청(Meta 공식 페이지)과 gsplat 설치(Visual Studio 2022 C++ 빌드 도구). 순서는 Orbit docs/idol-lite.md 맨 위 체크리스트.</label></p></li>
+<li><p><label><input type="checkbox" />Django 백엔드 + GPU 작업자. 모델은 작업자 프로세스 하나에만 올리고, 로딩·예열·추론을 한 스레드에서 한다. API 초안을 같이 맞춘다. 목표: 12/16 프런트와 첫 연결.</label></p></li>
+<li><p><label><input type="checkbox" />동영상 → 3DGS: 사용자 영상에는 카메라 정보가 없어 위치 추정(COLMAP 등)이 필요하다. 한 건에 몇 분 걸리고, 같은 GPU를 Idol과 나눠 쓰므로 두 작업의 대기열을 어떻게 나눌지 정한다. 목표: 12/17.</label></p></li>
+<li><p><label><input type="checkbox" />CO3D(선택, 부분 촬영 데모용): single-sequence subset(8.9GB)을 받아 시퀀스 1~2개를 고르고, 앞쪽 약 1/3을 "찍힌 부분"으로 정해 윤석에게 파일명을 준다. 비상업 라이선스라 공개 저장소에 올리지 않는다.</label></p></li>
+<li><p><label><input type="checkbox" />추천 저장·검색: 작업자가 주는 _embedding.json(1,280개 float32)을 저장하고 코사인 상위 5개를 돌려준다. 가장 높은 점수가 0.2 아래면 "비슷한 물체 없음".</label></p></li>
+<li><p><label><input type="checkbox" />10명 동시 사용 시험: 백엔드가 연결되면 동시 요청 10개를 보내 실패 0건·VRAM 여유를 확인한다.</label></p></li>
+</ul>
+<p><strong>남은 일정:</strong> 12/16 프런트-백엔드 첫 연결, 12/17 동영상·추천 연결, 12/18 G4(모델 동결, 부분 촬영 보완 포함 여부), 12/21~22 휴대폰 실제 촬영 통합 시험·시연 영상·보고서·발표 자료, 12/23 제출.</p>
+<h2>요약</h2>
+<p>경량화 목표 3개(속도 5배 이상, VRAM 8GB 이하, 품질 유지)는 학습 없는 압축 int8 + 10스텝으로 이미 달성했다. 원본 Idol 65.4초를 5.54배 빠르게, 최대 VRAM 4.71 GiB, LPIPS 0.037로 줄였다. 0.037은 원본에서 시드만 바꿔도 나는 차이(0.108)보다 훨씬 작다.</p>
+<p>더 빠르게 만들기 위한 스텝 증류는 첫 학습에서 버그(학습 경로가 모두 같은 노이즈에서 출발)가 발견되어, 고친 뒤 처음부터 다시 학습하고 있다(B안, 12/10 17시쯤 완료 예정). 계획보다 약 5일 앞서 있다. 남은 핵심은 팀원 트랙과의 연결이다. 경량 Idol을 넘기고, 복원 결과와 크기·방향을 맞춰야 한다.</p>
+<p>프로젝트 목표: 사진 일부만 찍은 물체를 온전한 3D로 보여 주는 시스템. 찍힌 부분은 가우시안 스플래팅(3DGS)으로 복원하고, 안 찍힌 부분은 경량화한 디퓨전 모델(Idol)로 채운다. 수료증 주제명은 "경량 디퓨전 모델과 가우시안 스플래팅을 결합한 부분 촬영 물체의 3D 복원 시스템"으로 12/9에 제출했다. 기준 PC는 RTX 5060 Ti 16GB, 마감은 12/23이다. 이 보고서의 수치는 12/9 20:20 코드 세션 보고까지 반영했다.</p>
+<h2>실험 결과</h2>
+<p>int8 + 10스텝이 속도·메모리·품질의 균형이 가장 좋아 1차 결과로 확정했다. 원본 기준값은 1건 65.4초, 최대 VRAM 5.01 GiB이고, 시간 대부분이 DiT 디노이징(스텝 수 × 가이던스 2갈래)에 쓰인다. 품질은 결과를 8방향에서 렌더해 원본과 비교한 LPIPS다(낮을수록 원본과 가깝다).</p>
+<p><strong>학습 없는 압축</strong> (원본 50스텝 대비)</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>기법</th>
+<th>속도 (배)</th>
+<th>LPIPS</th>
+<th>메모</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>int8 + 10스텝</td>
+<td>5.54</td>
+<td>0.037</td>
+<td>최대 VRAM 4.71 GiB, 1차 결과</td>
+</tr>
+<tr class="even">
+<td>5스텝</td>
+<td>7.72</td>
+<td>0.062</td>
+<td>입력 카메라 예측이 먼저 흔들림</td>
+</tr>
+<tr class="odd">
+<td>10스텝</td>
+<td>4.44</td>
+<td>0.038</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>int8 양자화</td>
+<td>1.24</td>
+<td>0.0048</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>fp16 누적</td>
+<td>1.13</td>
+<td>0.0016</td>
+<td>사실상 무손실</td>
+</tr>
+<tr class="even">
+<td>가우시안 ⅛</td>
+<td>1.00</td>
+<td>0.011</td>
+<td>파일 17 → 2.1 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>2차 샘플러(Heun, AB2)는 이득이 없었고, AB2 5스텝은 결과가 깨졌다.</p>
+<p><strong>증류 학생 vs 학습 없는 스텝 축소</strong> (평가 이미지 8장, 시드 0, 원본 시드 0과 비교)</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>설정</th>
+<th>시간 (초)</th>
+<th>LPIPS 평균 / 중앙값</th>
+<th>CLIP</th>
+<th>IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>K=5 학생 (버그 있는 첫 학습)</td>
+<td>5.5</td>
+<td>0.076 / 0.063</td>
+<td>0.974</td>
+<td>0.86</td>
+</tr>
+<tr class="even">
+<td>학습 없는 5스텝</td>
+<td>8.9</td>
+<td>0.072 / 0.066</td>
+<td>0.938</td>
+<td>0.87</td>
+</tr>
+<tr class="odd">
+<td>K=10 학생 (버그 있는 첫 학습)</td>
+<td>9.0</td>
+<td>0.081 / 0.046</td>
+<td>0.968</td>
+<td>0.83</td>
+</tr>
+<tr class="even">
+<td>학습 없는 10스텝</td>
+<td>15.9</td>
+<td>0.043 / 0.033</td>
+<td>0.978</td>
+<td>0.90</td>
+</tr>
+</tbody>
+</table></div>
+<p>K=5 학생은 원본보다 11.9배 빠르고(최대 VRAM 5.19 GiB), 같은 속도대의 학습 없는 방법보다 8장 중 4장에서 나았다. 다만 두 학생 모두 노이즈 하나만 배운 상태라 기록용이고, B안 결과로 대체된다. 입력 시점 카메라로 렌더하면 물체가 약 0.67배 작게 나오는 문제가 남아 있어, 입력 시점 지표는 결론에 쓰지 않는다.</p>
+<h2>증류와 B안</h2>
+<p>첫 증류 학습은 학습 경로 1,053개가 모두 같은 시작 노이즈에서 출발해, 학생이 노이즈 하나에서 가는 길만 배웠다. 이미지마다 시드를 0으로 다시 맞추고 이후 쓰는 난수 양이 같았기 때문이다. 검증도 같은 노이즈라 학습 중에는 드러나지 않았고, 노출 편향·생성 경로 버그·이미지 종류를 차례로 점검한 끝에 찾았다.</p>
+<p><strong>증류 방식:</strong> 50스텝 원본(선생)의 경로를 기록하고, 학생이 그 경로를 K구간으로 나눠 한 번에 건너뛰도록 학습한다. 가이던스를 학생 안에 넣어 스텝마다 forward가 두 갈래에서 한 갈래로 줄었다. 학습 데이터는 FLUX.2 klein으로 만든 1,000장과 평가에 안 쓰는 데모 이미지 54장이다.</p>
+<p><strong>B안 ① (처음부터 재학습) 진행 상황</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>단계</th>
+<th>상태 / 예상 완료</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>이미지마다 다른 시드로 경로 재생성</td>
+<td>12/9 20:08 시작, 노이즈 검사 통과(첫 경로 4개), 12/10 04:30쯤 완료 예정</td>
+</tr>
+<tr class="even">
+<td>K=10 학습</td>
+<td>12/10 11:30쯤 완료 예정</td>
+</tr>
+<tr class="odd">
+<td>K=5 학습</td>
+<td>12/10 17시쯤 완료 예정</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><p>비용: 약 20.5시간, (금액) (RunPod RTX 5080, 시간당 (금액)). 충전 뒤 잔액 약 (금액) 끝나면 약 (금액)이 남는다.</p></li>
+<li><p>이번에는 1,000번마다 저장본을 따로 남겨, 검증 손실이 흔들려도 여러 저장본을 렌더 지표로 비교해 고를 수 있다.</p></li>
+<li><p>재발 방지: 경로를 만들 때마다 앞의 것과 노이즈를 비교하고, 학습 직전에 폴더 전체를 한 번 더 검사해 실패하면 멈춘다.</p></li>
+<li><p>DINOv3는 경로 생성에만 필요하고 개인 라이선스 사본이라, 경로가 끝나면 서버에서 자동으로 지운다.</p></li>
+<li><p>판정은 12/16 G3에서 한다. 학생이 같은 속도의 학습 없는 방법보다 품질이 낫지 않으면 int8 + 10스텝을 최종으로 쓴다.</p></li>
+</ul>
+<h2>신무결 트랙이 할 일 (12/10 기준, 위 12/12 갱신이 우선)</h2>
+<p>신무결은 복원과 웹 데모를 맡는다. Idol 내부는 몰라도 되고, 윤석이 넘기는 호출 스크립트와 정렬 스크립트만 쓰면 된다.</p>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />DINOv3 사용 승인을 Meta 공식 페이지에서 신청한다(Hugging Face 신청은 거절될 수 있다). 승인 없이는 경량 Idol이 돌지 않으니 가장 먼저 한다.</label></p></li>
+<li><p><label><input type="checkbox" />CO3D 시퀀스 1~2개를 고르고 라이선스를 확인한 뒤 내려받는다. 시퀀스 이름과 부분 촬영에 쓸 프레임 번호를 윤석에게 준다(12/11까지).</label></p></li>
+<li><p><label><input type="checkbox" />CO3D 사진과 카메라 자세로 작은 3DGS를 만들고, 브라우저에서 회전해 볼 수 있게 한다(12/12~14).</label></p></li>
+<li><p><label><input type="checkbox" />경량 Idol v1을 받아 자기 PC(RTX 5070 Ti)에서 실행을 확인한다. 시작에 약 5분, 그다음 한 장에 약 12초, VRAM 최대 약 4.7 GiB다(윤석 PC 기준).</label></p></li>
+<li><p><label><input type="checkbox" />일부 각도만 써서 복원하고 빈 영역을 확인한다. 복원 결과 .ply와 카메라 파일을 윤석에게 준다(12/15~17, 정렬 검증용).</label></p></li>
+<li><p><label><input type="checkbox" />웹 뷰어에 복원·보완 전후 비교 화면을 넣고 맥북 브라우저에서 시연한다(12/18~20). 실시간 생성은 여유가 있을 때만 추가한다.</label></p></li>
+<li><p><label><input type="checkbox" />발표 자료를 만든다(12/22).</label></p></li>
+</ul>
+<p><strong>주고받는 것</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>언제</th>
+<th>방향</th>
+<th>무엇</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12/10~11</td>
+<td>신무결 → 윤석</td>
+<td>CO3D 시퀀스 이름, 부분 촬영 프레임 번호</td>
+</tr>
+<tr class="even">
+<td>12/11</td>
+<td>윤석 → 신무결</td>
+<td>경량 Idol 호출 스크립트 v1 + 한국어 README</td>
+</tr>
+<tr class="odd">
+<td>12/14</td>
+<td>윤석 → 신무결</td>
+<td>정렬 스크립트 (Idol 결과를 CO3D 좌표계로 변환)</td>
+</tr>
+<tr class="even">
+<td>12/15~17</td>
+<td>신무결 → 윤석</td>
+<td>복원 결과 .ply와 카메라 파일</td>
+</tr>
+<tr class="odd">
+<td>12/18</td>
+<td>윤석 → 신무결</td>
+<td>동결한 최종 경량 Idol</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>호출 방법 (v1 제안 형식)</strong></p>
+<ul>
+<li><p>명령줄: python scripts/idol_lite.py --image &lt;사진 또는 폴더&gt; --out &lt;폴더&gt; [--mask] [--mode] [--seed]</p></li>
+<li><p>코드: IdolLite(config, device).generate(image, out_dir, mask=None, mode="real", seed=42). 모델을 한 번 올려 두고 여러 장을 처리한다.</p></li>
+<li><p>출력(사진 한 장마다): .ply(표준 3DGS, 약 17MB), _camera.json(카메라 행렬, 내부 파라미터, 잘라 낸 사각형), _input.png, _run.json</p></li>
+<li><p>--mask에 CO3D 마스크를 넣으면 복원과 같은 물체 영역을 기준으로 삼는다.</p></li>
+</ul>
+<p>약속: 가우시안 파일은 표준 3DGS .ply, 좌표계는 CO3D 카메라 기준으로 맞춘다. 좌표 변환은 윤석의 정렬 스크립트가 맡는다.</p>
+<h2>일정과 게이트</h2>
+<p>G1(12/4, 원본 실행)과 G2(12/9, 기준값·병목 확인)는 통과했다. 남은 게이트는 두 개다.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>날짜</th>
+<th>할 일</th>
+<th>통과 기준 / 실패 시 대안</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12/11 (금)</td>
+<td>금요 리뷰, 데모 목표 단계 합의</td>
+<td>1단계 나란히 비교 / 2단계 겹쳐 보기 / 3단계 하나로 합치기 중 선택</td>
+</tr>
+<tr class="even">
+<td>12/16 (수)</td>
+<td>G3 증류 효과 판정</td>
+<td>학생이 같은 속도의 학습 없는 방법보다 품질이 낫다 / 아니면 int8 + 10스텝으로 최종안</td>
+</tr>
+<tr class="odd">
+<td>12/18 (금)</td>
+<td>G4 모델 동결, 데모 범위 확정</td>
+<td>목표 지표 3개 중 2개 이상(이미 3개 달성) / 합치기가 안 되면 나란히 비교로 축소</td>
+</tr>
+<tr class="even">
+<td>12/21~22</td>
+<td>로컬 실행 재확인, 최종 측정, 시연 영상, 보고서·발표 자료</td>
+<td>22일까지 제출 가능한 상태</td>
+</tr>
+<tr class="odd">
+<td>12/23 (수)</td>
+<td>최종 확인과 제출</td>
+<td>기능 추가 없음</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>위험과 대응</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>위험</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>복원 결과와 Idol 결과의 크기·방향이 안 맞음 (입력 카메라 0.67배 문제와 연결)</td>
+<td>윤석이 원인 후보를 찾고 정렬 스크립트를 12/14까지 만든다. 안 되면 G4에서 1단계(나란히 비교)로 축소</td>
+</tr>
+<tr class="even">
+<td>신무결의 DINOv3 승인이 늦음</td>
+<td>오늘 신청. 늦어지면 윤석 PC에서 Idol 결과를 만들어 파일로 전달</td>
+</tr>
+<tr class="odd">
+<td>B안 학생도 효과가 애매함</td>
+<td>int8 + 10스텝이 이미 목표를 넘어 최종 결과는 확보됨. 증류는 "시도와 분석"으로 보고서에 남긴다</td>
+</tr>
+<tr class="even">
+<td>클라우드 서버 중단</td>
+<td>잔액 약 (금액) 여유, 저장본을 1,000번마다 남김. 신무결 PC를 예비 학습 장소로 둠</td>
+</tr>
+</tbody>
+</table></div>

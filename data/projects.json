@@ -1,0 +1,17 @@
+{
+  "projects": [
+    {
+      "id": "idol3d",
+      "title": "IDOL 3D",
+      "kind": "SSAFY 관통 프로젝트",
+      "line": "사진 한 장을 3D로",
+      "period": "2026.12",
+      "desc": "사진 한 장을 손으로 돌려 보는 3D로 바꾸는 서비스예요. 신무결 님과 둘이 만들었고, 저는 모델을 빠르게 만드는 일과 웹 화면을 맡았어요.",
+      "stats": [["66.5초 → 8.1초", "한 장 만드는 시간"], ["100번 → 10번", "디퓨전 계산 횟수"], ["10장 동시", "한꺼번에 올려도 모두 완성"]],
+      "note": "진열장의 모형은 렌티큘러 카드예요. 기울이면 사진 속에서 입체가 비치고, 한 번 더 누르면 스쿠터가 밖으로 튀어나와요.",
+      "model": "projects/idol3d/assets/idol3d.glb",
+      "behaviour": "projects/idol3d/shelf.js",
+      "href": "projects/idol3d/"
+    }
+  ]
+}

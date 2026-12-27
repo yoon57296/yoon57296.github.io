@@ -1,0 +1,57 @@
+<p>작성: 2026-12-21 10:40 KST. 마감 12/23(수) 제출, 12/23 당일은 기능 추가 없음 → <strong>12/22까지 끝낸다.</strong></p>
+<h2>윤석 님 말 (그대로)</h2>
+<blockquote>
+<p>프론트 파츠는 일단 내 부분이라서 수정을 네 마음대로 해도 되는데, 코드 세션 하나 파서, 프론트 링크 주고? 그 전에 쓰던 핸즈오프 문서 링크, 그리고 그 채점 표와 평가 기준 뭐 줄 수 있는 건 다 줘서 뭘 고쳐야하는지 파악시켜서 작업 ㄱㄱ</p>
+</blockquote>
+<p>범위: <strong>프런트만.</strong> 백엔드(packetways/Orbit-backend)는 팀원 신무결 님 담당이라 읽기만 하고 고치지 않는다.</p>
+<h2>저장소</h2>
+<ul>
+<li><p>프런트(윤석 님이 준 주소): <a href="https://github.com/packetways/Orbit-frontend" target="_blank" rel="noopener">https://github.com/packetways/Orbit-frontend</a> (main f058ef7, 12/15)</p></li>
+<li><p>실제 서버가 쓰는 프런트: <strong>packetways/Orbit 의 frontend/</strong> (main ca89394). Orbit-backend README가 "프론트와 모델 구현은 Orbit에서 직접 불러온다, 검증한 Orbit 커밋 ca89394"라고 적고 있다. 그래서 Orbit-frontend만 고치면 서비스에 안 들어간다.</p></li>
+<li><p>핸드오프 문서의 기존 결정(보고 53 "가"): <strong>Orbit에서 고치고 Orbit-frontend로 옮겨 싣는다.</strong> 이 방식대로 한다.</p></li>
+<li><p>백엔드(읽기 전용): <a href="https://github.com/packetways/Orbit-backend" target="_blank" rel="noopener">https://github.com/packetways/Orbit-backend</a> (backend/server.py, protection.py, engine.py)</p></li>
+<li></li>
+</ul>
+<h2>읽을 문서</h2>
+<ul>
+<li><p>핸드오프 문서 “Idol 압축 핸드오프”: (내부 문서) (지시·보고 번호 체계, 결정 대기 표)</p></li>
+<li><p>작업 계획서: (내부 문서) (12/11 범위 변경 표가 기준)</p></li>
+<li><p>10명 동시 시험 결과(12/21): (내부 문서)</p></li>
+</ul>
+<h2>코드에서 확인된 사실 (12/21, 코드 읽고 추정)</h2>
+<ul>
+<li><p>백엔드 upload()는 orbit_owner 쿠키가 없으면 요청마다 새 토큰을 만든다. 쿠키 없는 브라우저 하나에서 동시에 10건 → 마지막 쿠키만 남아 1건만 열리고 9건 404 (12/21 1차 시험과 일치). 백엔드 일이라 고치지 않는다.</p></li>
+<li><p>estimate_s = 10 × queue_position (실제 한 장 약 6.5초). 화면 ProgressScreen.js는 이 값으로 "약 N초 뒤 시작"을 보여 준다.</p></li>
+<li><p>추천 목록은 engine.py가 만드는 데모 예제 6개(armchair, alien, egg chair, strawberry, boombox, perfume)뿐 → 흔한 물체는 "닮은 물체 없음".</p></li>
+<li><p>결과는 완료 1시간 뒤 접근 차단·삭제(protection.py TTL 3600). 화면에 안내 없음.</p></li>
+<li><p>서버는 fit_camera=False, reliable=False 고정. 동영상 API는 501.</p></li>
+</ul>
+<h2>할 일 (우선순위, 프런트만)</h2>
+<ol type="1">
+<li><p><strong>결과 화면 1시간 안내:</strong> 결과·내려받기 근처에 "결과는 1시간 동안 보관돼요. 필요하면 GLB·STL을 내려받아 두세요" 한 줄.</p></li>
+<li><p><strong>대기 시간 현실화:</strong> queue_position × 약 7초(+ 지금 실행 중인 작업의 남은 시간이 있으면 반영)로 화면에서 계산. 서버 estimate_s는 없을 때의 대비로만.</p></li>
+<li><p><strong>닮은 물체 없음 다듬기:</strong> 빈 상태 대신 "아직 비슷한 물체가 목록에 없어요"처럼 이유를 말하고, 가장 가까운 1~3개를 낮은 점수 표시와 함께 흐리게 보여 줄지 검토. 지금 SimilarList의 기준값부터 확인.</p></li>
+<li><p><strong>촬영 팁 올리기:</strong> "물체 하나가 크게, 단순한 배경, 정면" 팁을 "사진 고르기" 버튼 바로 아래로.</p></li>
+<li><p><strong>접수 뒤 404 안내:</strong> 작업 조회가 404(not_found)면 일반 오류 대신 "이 브라우저에서 만든 결과만 볼 수 있고, 1시간이 지나면 사라져요. 다시 올려 주세요"처럼 원인과 할 일을 보여 준다.</p></li>
+<li><p>동영상은 "준비 중" 한 줄 그대로 둔다(범위 밖).</p></li>
+</ol>
+<h2>확인 기준 (결과 보기 전에 정함)</h2>
+<ul>
+<li><p>frontend/mock 가짜 서버로 1440·768·375·320 폭 × 밝게·어둡게에서 올리기 → 기다리기 → 결과 → 닮은 물체 → 내려받기, 실패 화면, 404 화면까지. 옆 넘침·콘솔 오류 없음, 누르는 곳 44px 이상, 글자 대비 4.5:1 이상(기존 검사 그대로).</p></li>
+<li><p>새 문구가 실제 백엔드 응답 형식(Orbit-backend server.py)과 맞는지 코드로 대조.</p></li>
+<li><p>새 라이브러리 추가 없음.</p></li>
+</ul>
+<h2>Git</h2>
+<ul>
+<li><p>packetways/Orbit에 브랜치 eval-fixes를 main에서 따서 작업하고, 커밋 메시지에 "무엇을, 왜"를 적는다. 같은 변경을 Orbit-frontend에도 같은 이름 브랜치로 싣는다.</p></li>
+<li><p>두 저장소 모두 PR을 연다. main 병합은 윤석 님 확인 뒤. 서버는 Orbit main을 읽으므로 병합 전에는 서비스가 바뀌지 않는다.</p></li>
+</ul>
+<h2>백엔드에 넘길 메모 (고치지 말고 PR 설명이나 보고에 적기)</h2>
+<ul>
+<li><p>페이지를 열 때 orbit_owner 쿠키 먼저 발급 → 동시 업로드 404 해결.</p></li>
+<li><p>estimate_s를 한 장 약 7초로.</p></li>
+<li><p>engine.py 추천 목록을 데모 6개 → 94개 전부로(서버에서 한 번 실행, 15분 안쪽).</p></li>
+<li><p>서버에서 카메라 다시 맞추기(장당 약 1초)를 켤 수 있는지.</p></li>
+</ul>
+<h2>보고 칸</h2>
+<p>코드 세션은 작업을 끝낼 때마다 아래에 "보고 N · 날짜 시각 — 한 줄 요약"과 커밋·PR 링크, 확인 결과를 적는다.</p>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IDOL 3D 기록 보관함</title>
+<meta name="description" content="사진 한 장을 손으로 돌려 보는 3D로 바꾼 프로젝트, IDOL 3D의 기록.">
+<meta name="theme-color" content="#15120f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home">
+  <section class="hero" id="hero">
+    <canvas id="stage" role="img" aria-label="사진 한 장에서 만들어진 민트색 스쿠터 3D. 기울이면 사진 속에서 입체가 비치고, 누르면 스쿠터가 밖으로 나와요."></canvas>
+    <img id="still" src="assets/still.webp" alt="사진에서 스쿠터가 3D로 나오는 모형" hidden>
+    <div class="hero-text">
+      <h1>사진 한 장이,<br>3D.</h1>
+      <p>사진 한 장을 손으로 돌려 보는 3D로 바꾸는 서비스, IDOL 3D. 2026년 12월에 김윤석과 신무결이 만들었어요.</p>
+      <div class="btns"><a class="cta" href="#records">기록 열어 보기</a></div>
+    </div>
+    <div class="load" id="load" role="status">3D 불러오는 중</div>
+    <div class="ctl" id="ctl"><p id="drag" aria-hidden="true">옆으로 끌면 사진 속에서 입체가 비쳐요</p><button class="cta mint" id="pop" type="button">눌러서 3D로 꺼내기</button></div>
+  </section>
+
+  <section class="race" id="race" aria-label="한 장을 만드는 시간">
+    <h2>66.5초가 걸리던 일을<br><em>8.1초</em>에.</h2>
+    <div class="lanes">
+      <div class="lane"><span>원본 모델</span><div class="track"><i class="full"></i></div><b>66.5초</b></div>
+      <div class="lane ours"><span>우리 모델</span><div class="track"><i class="fast"></i></div><b id="secs">8.1초</b></div>
+    </div>
+    <p class="big-x"><b id="times">8.2</b>배 빨라졌어요</p>
+    <p class="under">같은 그래픽카드(RTX 5060 Ti)에서 사진 40장으로 쟀어요.</p>
+  </section>
+
+  <section class="facts" aria-label="숫자로 보기">
+    <div><b>100 → 10번</b><h3>계산은 열 번만</h3><p>사진을 3D로 다듬는 계산을 원본이 하는 대로 따라 배우게 해서, 백 번을 열 번으로 줄였어요.</p></div>
+    <div><b>4.2점</b><h3>눈으로 봐도 비슷하게</h3><p>두 사람이 어느 모델인지 가린 채 스무 장을 보고 매긴 점수예요. 5점이 만점이에요.</p></div>
+    <div><b>10장 동시</b><h3>한꺼번에 올려도 끝까지</h3><p>마지막 시험에서 열 장이 모두 3D가 됐어요. 가장 빠른 결과는 7.9초, 가장 늦은 결과는 65.1초였어요.</p></div>
+  </section>
+
+  <section class="team" aria-labelledby="team-h">
+    <h2 id="team-h">만든 사람</h2>
+    <div class="who">
+      <div><b>김윤석</b><ul><li>3D 생성 모델 줄이기: 측정, 양자화, 증류 학습</li><li>동영상용 모델 비교와 선정</li><li>닮은 물체 추천의 방식과 데이터 830개</li><li>웹 화면 전체</li></ul></div>
+      <div><b>신무결</b><ul><li>Django API 서버와 GPU 작업 대기열</li><li>동영상을 3D로 바꾸는 변환 서버</li><li>커뮤니티 API, 결과 보관과 접근 제한</li><li>배포와 운영</li></ul></div>
+    </div>
+  </section>
+
+  <section class="story" aria-labelledby="story-h">
+    <h2 id="story-h">12월의 기록</h2>
+    <ol id="timeline"></ol>
+  </section>
+
+  <section class="records" id="records" aria-labelledby="records-h">
+    <h2 id="records-h">기록 보관함</h2>
+    <p class="lead">보고서와 지시서, 작업 보고, 커밋까지 만들면서 남긴 글이에요. 서버 주소와 개인 정보, 금액은 빼고 옮겼어요.</p>
+    <form class="search" id="search" role="search"><label for="q">기록에서 찾기</label><input id="q" type="search" placeholder="예: 증류, 스쿠터, 라이선스" autocomplete="off" enterkeyhint="search"></form>
+    <div id="found" aria-live="polite"></div>
+    <div id="shelf"></div>
+  </section>
+
+  <footer>
+    <p>코드와 모델: <a href="https://github.com/packetways/Orbit" target="_blank" rel="noopener">Orbit</a>, <a href="https://github.com/packetways/Orbit-frontend" target="_blank" rel="noopener">Orbit-frontend</a>, <a href="https://github.com/packetways/Orbit-backend" target="_blank" rel="noopener">Orbit-backend</a>, <a href="https://huggingface.co/yoon57296/idol-fewstep" target="_blank" rel="noopener">줄인 모델</a></p>
+    <p>원본 모델 <a href="https://github.com/speridlabs/idol-sdk" target="_blank" rel="noopener">Idol</a>과 스쿠터 사진은 Sperid Labs의 idol-sdk(Apache-2.0)에서 왔어요. 화면의 3D는 그 사진을 바탕으로 우리가 만들어 다듬은 결과예요. 기록 속 그림의 작은 물건 사진에는 Google Scanned Objects(CC BY 4.0)도 있어요. <a href="NOTICE.txt" target="_blank" rel="noopener">자세한 출처</a></p>
+  </footer>
+</main>
+
+<article id="reader" hidden>
+  <div class="bar"><button id="back" type="button">← 기록 보관함</button><b id="r-top"></b></div>
+  <div class="paper">
+    <p class="when" id="r-date"></p>
+    <h1 id="r-title" tabindex="-1"></h1>
+    <p class="lead" id="r-desc"></p>
+    <div class="fold" id="r-fold" hidden><button type="button" id="open-all">모두 펼치기</button></div>
+    <div class="doc" id="r-body"></div>
+  </div>
+</article>
+<script src="splat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
